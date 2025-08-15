@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seed Treatment Chatbot</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px; }
+        .chatbox { background: white; padding: 20px; border-radius: 10px; max-width: 400px; margin: auto; box-shadow: 0px 0px 10px rgba(0,0,0,0.1); }
+        button { padding: 10px; background: green; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: darkgreen; }
+        audio { margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="chatbox">
+    <h2>🌾 बीजप्रक्रिया सहाय्यक</h2>
+    <p>माईक बटन क्लिक करा व आपला प्रश्न बोला.</p>
+    <button onclick="startListening()">🎤 माईक सुरू करा</button>
+    <p id="question"></p>
+    <p id="answer"></p>
+    <audio id="audio" controls></audio>
+</div>
+
+<script>
+const answers = {
+    "बीजप्रक्रिया काय आहे": "बीजप्रक्रिया म्हणजे पेरणीपूर्वी बियाण्यांना बुरशीनाशक, कीडनाशक किंवा पोषकतत्वांनी प्रक्रिया करणे जेणेकरून उगवण चांगली होईल.",
+    "बियाण्याची प्रक्रिया कशी करावी": "प्रमाणित बियाणे निवडून थायरम किंवा कार्बेन्डाझिम सारख्या बुरशीनाशकाने प्रक्रिया करावी. साधारण २-३ ग्रॅम प्रतिकिलो प्रमाण वापरावे.",
+    "प्रक्रियेमुळे फायदा काय": "रोगांचा प्रादुर्भाव कमी होतो, उगवण सुधारते आणि पीक उत्पादन वाढते."
+};
+
+function startListening(){
+    if(!('webkitSpeechRecognition' in window)){
+        alert("आपल्या ब्राउझरमध्ये आवाज ओळखण्याची सुविधा नाही.");
+        return;
+    }
+    let recognition = new webkitSpeechRecognition();
+    recognition.lang = "mr-IN";
+    recognition.onresult = function(event){
+        let transcript = event.results[0][0].transcript;
+        document.getElementById("question").innerText = "प्रश्न: " + transcript;
+        giveAnswer(transcript);
+    };
+    recognition.start();
+}
+
+function giveAnswer(question){
+    let reply = "माफ करा, मला हा प्रश्न समजला नाही.";
+    for(let key in answers){
+        if(question.includes(key)){
+            reply = answers[key];
+            break;
+        }
+    }
+    document.getElementById("answer").innerText = "उत्तर: " + reply;
+
+    // Text to Speech
+    let utterance = new SpeechSynthesisUtterance(reply);
+    utterance.lang = "mr-IN";
+    speechSynthesis.speak(utterance);
+}
+</script>
+
+</body>
+</html>
